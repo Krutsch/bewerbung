@@ -3,5 +3,7 @@ secure
 node_modules
 localhost*.pem
 build
+test-results
+playwright-report
 *.docx
 *.pdf

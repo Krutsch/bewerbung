@@ -4,7 +4,7 @@
     "exclude": ["npm:hydro-js", "npm:html-bundle"]
   },
   "imports": {
-    "hono": "jsr:@hono/hono@^4.12.27"
+    "hono": "jsr:@hono/hono@^4.13.23"
   },
   "tasks": {
     "start": "deno serve --host 127.0.0.1 --watch --port 3000 --allow-read=./build server.ts",

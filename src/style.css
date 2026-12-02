@@ -59,6 +59,7 @@ body {
     sans-serif;
   font-weight: lighter;
   color: var(--font);
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: var(--bg);
@@ -119,7 +120,6 @@ li {
 .spin-container {
   block-size: 100%;
   animation: spin 12s linear infinite;
-  will-change: transform;
 }
 
 .shape {
@@ -129,7 +129,6 @@ li {
   position: absolute;
   overflow: hidden;
   z-index: 1;
-  will-change: border;
 }
 
 .bd {
@@ -143,7 +142,6 @@ li {
   background-position: 100% 175%;
   background-size: 97%;
   animation: spin 12s linear infinite reverse;
-  will-change: transform;
 }
 
 .name {
@@ -251,6 +249,12 @@ h3 ~ ul {
   background-size: 2px 100%;
 }
 
+@media (forced-colors: active) {
+  .link {
+    text-decoration: underline;
+  }
+}
+
 .tag {
   font-size: 90%;
   padding-block: 0.1rem 0.2rem;
@@ -284,7 +288,7 @@ h3 ~ ul {
   padding-inline: 0.3em;
   background: var(--footer-bg-icons);
   border-radius: 50%;
-  margin-inline-end: -1.77em;
+  flex: none;
 }
 
 .footer {
@@ -298,11 +302,11 @@ h3 ~ ul {
 }
 
 .footer p {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
   margin-block: 0.75em;
   margin-inline: 0.75em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .footer a {
@@ -310,15 +314,8 @@ h3 ~ ul {
 }
 
 .footer i + * {
-  margin-inline-start: 2.7em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  position: relative;
-  inset-block-start: -3px;
-}
-
-.footer i.linkedin + a {
-  margin-inline-start: 2.9em;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 @keyframes morph {
