@@ -2,6 +2,8 @@
   "version": "5",
   "specifiers": {
     "jsr:@hono/hono@^4.13.23": "4.13.23",
+    "npm:@axe-core/playwright@^4.14.1": "4.14.1_playwright-core@1.65.1",
+    "npm:@playwright/test@^1.65.1": "1.65.1",
     "npm:@types/node@*": "22.15.15",
     "npm:html-bundle@^6.7.1": "6.7.1_hydro-js@1.10.3",
     "npm:hydro-js@^1.10.3": "1.10.3",
@@ -13,6 +15,13 @@
     }
   },
   "npm": {
+    "@axe-core/playwright@4.14.1_playwright-core@1.65.1": {
+      "integrity": "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==",
+      "dependencies": [
+        "axe-core",
+        "playwright-core"
+      ]
+    },
     "@colordx/core@7.5.0": {
       "integrity": "sha512-RikRlLV2j5QR6Jj5NrJn/CxqZzuWgfya/OuDLng7ZG/ZYQ73drvDGjE0ad8oNk/02/E3W8kQv0hL5LjIK2H0/g=="
     },
@@ -185,6 +194,13 @@
         "@jridgewell/sourcemap-codec"
       ]
     },
+    "@playwright/test@1.65.1": {
+      "integrity": "sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==",
+      "dependencies": [
+        "playwright"
+      ],
+      "bin": true
+    },
     "@types/node@22.15.15": {
       "integrity": "sha512-R5muMcZob3/Jjchn5LcO8jdKwSCbzqmPB6ruBxMcf9kbxtniZHP327s6C37iOfuw8mbKK3cAQa7sEl7afLrQ8A==",
       "dependencies": [
@@ -253,6 +269,9 @@
       "dependencies": [
         "bl"
       ]
+    },
+    "axe-core@4.14.1": {
+      "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ=="
     },
     "balanced-match@1.0.2": {
       "integrity": "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="
@@ -1002,6 +1021,17 @@
     "picocolors@1.1.1": {
       "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="
     },
+    "playwright-core@1.65.1": {
+      "integrity": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==",
+      "bin": true
+    },
+    "playwright@1.65.1": {
+      "integrity": "sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==",
+      "dependencies": [
+        "playwright-core"
+      ],
+      "bin": true
+    },
     "postcss-calc@11.3.0_postcss@8.5.34": {
       "integrity": "sha512-DjOpy9au57PK8MXPrjDbGIVjO6VN4CGy4ADzPGi1vEJ0XOpJ/MxoCB5FRgQ3Hnv58oobpBZtERS/qwQVT3WPWQ==",
       "dependencies": [
@@ -1361,7 +1391,7 @@
     "packageJson": {
       "dependencies": [
         "npm:@axe-core/playwright@^4.14.1",
-        "npm:@playwright/test@^1.65.2",
+        "npm:@playwright/test@^1.65.1",
         "npm:html-bundle@^6.7.1",
         "npm:hydro-js@^1.10.3",
         "npm:serve@^14.2.8"
