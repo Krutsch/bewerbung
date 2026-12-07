@@ -1,13 +1,82 @@
 import { type Context, Hono } from "hono";
 import { accepts } from "hono/accepts";
-import { serveStatic } from "hono/deno";
+import { serveStatic } from "hono/serve-static";
 import { languageDetector } from "hono/language";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { applyCspNonce, createCspNonce } from "./csp.ts";
 
-const deFile = await Deno.readTextFile("./build/de/index.html");
-const enFile = await Deno.readTextFile("./build/index.html");
-const resumeEn = await Deno.readTextFile("./build/resume.md");
-const resumeDe = await Deno.readTextFile("./build/de/resume.md");
+const build = await Deno.realPath("./build");
+const deFile = await readBuiltDocument("de/index.html");
+const enFile = await readBuiltDocument("index.html");
+const resumeEn = await readBuiltDocument("resume.md");
+const resumeDe = await readBuiltDocument("de/resume.md");
+
+function isFileUnavailable(error: unknown): boolean {
+  return (
+    error instanceof Deno.errors.NotFound ||
+    error instanceof Deno.errors.NotADirectory ||
+    error instanceof Deno.errors.NotCapable ||
+    error instanceof Deno.errors.PermissionDenied
+  );
+}
+
+async function publicFile(root: string, path: string): Promise<string | null> {
+  try {
+    const file = await Deno.realPath(path);
+    if (
+      [relative(root, path), relative(root, file)].some(
+        (entry) =>
+          !entry ||
+          isAbsolute(entry) ||
+          entry
+            .split(sep)
+            .some(
+              (segment) => segment.startsWith(".") && segment !== ".well-known",
+            ),
+      ) ||
+      !(await Deno.stat(file)).isFile
+    )
+      return null;
+    return file;
+  } catch (error) {
+    if (isFileUnavailable(error)) return null;
+    throw error;
+  }
+}
+
+async function readBuiltDocument(relativePath: string): Promise<string> {
+  const file = await publicFile(build, join(build, relativePath));
+  if (!file) throw new Error(`Missing public document: ${relativePath}`);
+  return await Deno.readTextFile(file);
+}
+
+export function servePublicAssets(root: string) {
+  const canonicalRoot = Deno.realPathSync(root);
+  return serveStatic({
+    root: canonicalRoot,
+    join,
+    isDir: (path) =>
+      Deno.lstat(path).then(
+        (entry) => entry.isDirectory,
+        () => false,
+      ),
+    async getContent(path) {
+      const file = await publicFile(canonicalRoot, path);
+      if (
+        !file ||
+        [path, file].some((entry) => /\.(?:html?|xhtml)$/i.test(entry))
+      ) {
+        return null;
+      }
+      try {
+        return (await Deno.open(file)).readable;
+      } catch (error) {
+        if (isFileUnavailable(error)) return null;
+        throw error;
+      }
+    },
+  });
+}
 
 const LINK_HEADER = [
   '</resume.md>; rel="alternate"; type="text/markdown"; title="Resume (Markdown)"',
@@ -46,7 +115,7 @@ app.use(
 );
 app.use("*", async (c, next) => {
   const lang = c.get("language");
-  if (c.req.path === "/") {
+  if (c.req.path === "/" && ["GET", "HEAD"].includes(c.req.method)) {
     c.header("Link", LINK_HEADER);
     c.header("Vary", "Accept, Accept-Language, Cookie");
     c.header("Cache-Control", "no-store");
@@ -107,8 +176,9 @@ app.use("*", async (c, next) => {
   await next();
 });
 app.get("/index.html", (c) => renderHtml(c, enFile));
+app.get("/de", (c) => c.redirect("/de/", 308));
 app.get("/de/", (c) => renderHtml(c, deFile));
 app.get("/de/index.html", (c) => renderHtml(c, deFile));
-app.use("*", serveStatic({ root: "./build" }));
+app.use("*", servePublicAssets(build));
 
 export default app;

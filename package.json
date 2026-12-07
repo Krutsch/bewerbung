@@ -9,15 +9,15 @@
     "build": "html-bundle && cp -r src/.well-known build/",
     "serve": "serve build --ssl-cert localhost.pem --ssl-key localhost-key.pem",
     "preview": "npm run build && npm run serve",
-    "test": "npm run build && deno test --frozen --allow-read=./build server_test.ts && playwright test"
+    "test": "npm run build && deno test --frozen --allow-read --allow-write server_test.ts && playwright test"
   },
   "author": "Fabian Klingenberg",
   "license": "MIT",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.1",
-    "html-bundle": "^6.7.1",
-    "hydro-js": "^1.10.3",
+    "@playwright/test": "^1.65.2",
+    "html-bundle": "^6.7.2",
+    "hydro-js": "^2.2.0",
     "serve": "^14.2.8"
   },
   "allowScripts": {

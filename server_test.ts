@@ -4,7 +4,9 @@ import {
   notEqual as assertNotEquals,
   ok as assert,
 } from "node:assert/strict";
-import app from "./server.ts";
+import { join } from "node:path";
+import { Hono } from "hono";
+import app, { servePublicAssets } from "./server.ts";
 
 Deno.test(
   "negotiates HTML and Markdown using media types and quality",
@@ -37,6 +39,49 @@ Deno.test(
       );
       assertEquals(response.headers.get("cache-control"), "no-store");
       await response.body?.cancel();
+    }
+  },
+);
+
+Deno.test(
+  "Bewerbung publishes intended assets and serves HTML only through explicit routes",
+  async () => {
+    const directory = await Deno.makeTempDir({ prefix: "bewerbung-root-" });
+    try {
+      const root = join(directory, "build");
+      const aliasedRoot = join(directory, "build-alias");
+      const outside = join(directory, "outside.txt");
+      const restricted = join(root, "restricted.txt");
+      await Deno.mkdir(join(root, ".well-known"), { recursive: true });
+      await Deno.writeTextFile(join(root, ".well-known", "public.json"), "{}");
+      await Deno.writeTextFile(join(root, "template.html"), "build fixture");
+      await Deno.writeTextFile(restricted, "restricted fixture", { mode: 0 });
+      await Deno.writeTextFile(outside, "outside fixture");
+      await Deno.symlink(outside, join(root, "outside.txt"));
+      await Deno.symlink(root, aliasedRoot, { type: "dir" });
+      const fixture = new Hono();
+      fixture.use("*", servePublicAssets(aliasedRoot));
+      const discovery = await fixture.request("/.well-known/public.json");
+      assertEquals(discovery.status, 200);
+      assertEquals(await discovery.text(), "{}");
+      assertEquals((await fixture.request("/template.html")).status, 404);
+      assertEquals((await fixture.request("/outside.txt")).status, 404);
+      const restrictedStatus = await Deno.readTextFile(restricted).then(
+        () => 200,
+        (error: unknown) => {
+          if (error instanceof Deno.errors.PermissionDenied) return 404;
+          throw error;
+        },
+      );
+      const restrictedResponse = await fixture.request("/restricted.txt");
+      await restrictedResponse.text();
+      assertEquals(restrictedResponse.status, restrictedStatus);
+      const german = await app.request("/de");
+      assertEquals(german.status, 308);
+      assertEquals(german.headers.get("location"), "/de/");
+      assertEquals((await app.request("/", { method: "POST" })).status, 404);
+    } finally {
+      await Deno.remove(directory, { recursive: true });
     }
   },
 );

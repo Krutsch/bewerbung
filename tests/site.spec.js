@@ -48,7 +48,7 @@ for (const path of ["/index.html", "/de/"]) {
       expect(overflow).toEqual([]);
     });
 
-    test("preserves links in forced colors and limits motion", async ({
+    test("preserves forced-color links and respects reduced motion", async ({
       page,
     }) => {
       await page.emulateMedia({
@@ -60,15 +60,19 @@ for (const path of ["/index.html", "/de/"]) {
         "text-decoration-line",
         "underline",
       );
-      for (const selector of [".spin-container", ".shape", ".bd"]) {
-        await expect(page.locator(selector)).toHaveCSS(
+      const animations = [
+        { selector: ".spin-container", duration: "12s", direction: "normal" },
+        { selector: ".shape", duration: "8s", direction: "alternate" },
+        { selector: ".bd", duration: "12s", direction: "reverse" },
+      ];
+      for (const { selector, duration, direction } of animations) {
+        const animation = page.locator(selector);
+        await expect(animation).toHaveCSS(
           "animation-iteration-count",
-          "1",
+          "infinite",
         );
-        await expect(page.locator(selector)).toHaveCSS(
-          "animation-duration",
-          "4s",
-        );
+        await expect(animation).toHaveCSS("animation-duration", duration);
+        await expect(animation).toHaveCSS("animation-direction", direction);
       }
       await page.emulateMedia({ reducedMotion: "reduce" });
       await expect(page.locator(".spin-container")).toHaveCSS(
