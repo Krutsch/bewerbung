@@ -15,7 +15,7 @@
   "license": "MIT",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "html-bundle": "^6.7.2",
     "hydro-js": "^2.3.4",
     "serve": "^14.2.8"
