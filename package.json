@@ -17,7 +17,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "html-bundle": "^6.8.0",
-    "hydro-js": "^2.4.0",
+    "hydro-js": "^2.4.1",
     "serve": "^14.2.8"
   },
   "allowScripts": {
